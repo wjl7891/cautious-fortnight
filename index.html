@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王者荣耀 · 五神降临邀请函</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f4d03f;
+            --gold-dark: #b8860b;
+            --dark: #050508;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: #050508;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 粒子背景 */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 封面 */
+        .cover-page {
+            background: radial-gradient(ellipse at center, #1a1a3e 0%, #050508 70%);
+        }
+
+        .crown-icon {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 25px;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.6));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .main-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            letter-spacing: 0.15em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: var(--gold);
+            letter-spacing: 0.5em;
+            margin-bottom: 20px;
+        }
+
+        .id-badge {
+            display: inline-block;
+            padding: 10px 35px;
+            background: linear-gradient(135deg, rgba(212,175,55,0.2) 0%, rgba(184,134,11,0.3) 100%);
+            border: 2px solid var(--gold);
+            border-radius: 50px;
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            font-weight: 900;
+            color: var(--gold-light);
+            letter-spacing: 0.15em;
+            margin: 15px 0 25px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2), inset 0 0 20px rgba(212, 175, 55, 0.05);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.2), inset 0 0 20px rgba(212, 175, 55, 0.05); }
+            50% { box-shadow: 0 0 50px rgba(212, 175, 55, 0.4), inset 0 0 30px rgba(212, 175, 55, 0.1); }
+        }
+
+        .divider {
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 15px auto;
+        }
+
+        .five-gods-text {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.95rem;
+            letter-spacing: 0.3em;
+            margin-top: 10px;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            animation: bounce 2s infinite;
+            color: var(--gold);
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); opacity: 0.6; }
+            50% { transform: translateY(10px); opacity: 1; }
+        }
+
+        /* 英雄展示区 - 确保足够高度 */
+        .heroes-section {
+            background: linear-gradient(180deg, #050508 0%, #0d0d1a 50%, #050508 100%);
+            padding: 80px 20px;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: 0.2em;
+        }
+
+        .section-desc {
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            margin-bottom: 50px;
+            font-size: 1rem;
+        }
+
+        /* 五神布局 */
+        .gods-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 20px;
+            align-items: start;
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, rgba(20,20,40,0.95) 0%, rgba(5,5,10,0.98) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(212, 175, 55, 0.5);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.15);
+        }
+
+        .hero-card.center {
+            grid-column: 2;
+            grid-row: 1 / 3;
+            align-self: center;
+            border: 2px solid rgba(212, 175, 55, 0.5);
+        }
+
+        .hero-card.center:hover {
+            transform: translateY(-10px) scale(1.03);
+            border-color: rgba(212, 175, 55, 0.8);
+            box-shadow: 0 25px 80px rgba(212, 175, 55, 0.25);
+        }
+
+        .hero-card.left-top {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .hero-card.left-bottom {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .hero-card.right-top {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .hero-card.right-bottom {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .hero-image {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+            transition: transform 0.5s;
+        }
+
+        .hero-card:hover .hero-image {
+            transform: scale(1.05);
+        }
+
+        .hero-card.center .hero-image {
+            aspect-ratio: 16 / 10;
+        }
+
+        .hero-info {
+            padding: 18px 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent);
+        }
+
+        .hero-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin-bottom: 4px;
+        }
+
+        .hero-card.center .hero-name {
+            font-size: 1.6rem;
+        }
+
+        .skin-name {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .hero-card.center .skin-name {
+            font-size: 1.05rem;
+        }
+
+        .hero-title {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 8px;
+            letter-spacing: 0.1em;
+        }
+
+        .hero-quote {
+            font-style: italic;
+            color: rgba(255,255,255,0.55);
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .hero-role {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            margin-top: 10px;
+            letter-spacing: 0.08em;
+            border: 1px solid;
+        }
+
+        .role-assassin { color: #e74c3c; border-color: #e74c3c; }
+        .role-fighter { color: #f39c12; border-color: #f39c12; }
+        .role-support { color: #2ecc71; border-color: #2ecc71; }
+        .role-tank { color: #3498db; border-color: #3498db; }
+
+        .center-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #1a1a2e;
+            font-weight: 900;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+            z-index: 2;
+        }
+
+        /* 邀请函 */
+        .invite-page {
+            background: radial-gradient(ellipse at center, #1a1a3e 0%, #050508 70%);
+        }
+
+        .invite-card {
+            max-width: 650px;
+            width: 100%;
+            background: linear-gradient(135deg, rgba(20,20,40,0.95) 0%, rgba(5,5,10,0.98) 100%);
+            border: 2px solid var(--gold);
+            border-radius: 30px;
+            padding: 45px 35px;
+            position: relative;
+            box-shadow: 0 0 100px rgba(212, 175, 55, 0.1);
+        }
+
+        .invite-card::before,
+        .invite-card::after {
+            content: '◆';
+            position: absolute;
+            color: var(--gold);
+            font-size: 1.5rem;
+            opacity: 0.6;
+        }
+
+        .invite-card::before { top: 20px; left: 20px; }
+        .invite-card::after { bottom: 20px; right: 20px; }
+
+        .invite-title {
+            font-size: 2rem;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 25px;
+            letter-spacing: 0.3em;
+        }
+
+        .invite-id-badge {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .invite-id-badge span {
+            display: inline-block;
+            padding: 8px 30px;
+            background: linear-gradient(135deg, rgba(212,175,55,0.15) 0%, rgba(184,134,11,0.25) 100%);
+            border: 2px solid var(--gold);
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--gold-light);
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        .invite-content {
+            color: rgba(255,255,255,0.85);
+            line-height: 2;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .invite-content p {
+            margin-bottom: 12px;
+        }
+
+        .highlight {
+            color: var(--gold-light);
+            font-weight: 700;
+        }
+
+        .invite-footer {
+            text-align: center;
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .date-info {
+            color: var(--gold);
+            font-size: 1.1rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 8px;
+        }
+
+        .location-info {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 45px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: #1a1a2e;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            letter-spacing: 0.2em;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 30px rgba(212, 175, 55, 0.4);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.6);
+        }
+
+        /* 光效 */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--gold);
+            top: -100px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: #4a148c;
+            bottom: -50px;
+            left: -50px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .gods-layout {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto auto;
+                gap: 15px;
+            }
+
+            .hero-card.center {
+                grid-column: 1 / 3;
+                grid-row: 1;
+            }
+
+            .hero-card.left-top { grid-column: 1; grid-row: 2; }
+            .hero-card.right-top { grid-column: 2; grid-row: 2; }
+            .hero-card.left-bottom { grid-column: 1; grid-row: 3; }
+            .hero-card.right-bottom { grid-column: 2; grid-row: 3; }
+
+            .hero-card.center .hero-image {
+                aspect-ratio: 16 / 9;
+            }
+
+            .invite-card {
+                padding: 30px 20px;
+            }
+
+            .id-badge {
+                padding: 8px 25px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 封面 -->
+    <section class="page cover-page active" id="page1">
+        <svg class="crown-icon" viewBox="0 0 100 100" fill="none">
+            <path d="M50 10 L60 35 L85 25 L75 50 L90 70 L50 60 L10 70 L25 50 L15 25 L40 35 Z" 
+                  fill="url(#crownGrad)" stroke="#d4af37" stroke-width="2"/>
+            <circle cx="50" cy="45" r="8" fill="#f4d03f"/>
+            <defs>
+                <linearGradient id="crownGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#f4d03f"/>
+                    <stop offset="100%" style="stop-color:#b8860b"/>
+                </linearGradient>
+            </defs>
+        </svg>
+
+        <h1 class="main-title">王者荣耀</h1>
+        <div class="divider"></div>
+        <p class="subtitle">五神降临 · 峡谷邀请函</p>
+
+        <div class="id-badge">ID：镜破情心</div>
+
+        <p class="five-gods-text">镜 · 花木兰 · 朵莉亚 · 孙悟空 · 铠</p>
+
+        <div class="scroll-hint">
+            <span>▼ 向下滚动探索 ▼</span>
+        </div>
+    </section>
+
+    <!-- 英雄展示 -->
+    <section class="page heroes-section" id="page2">
+        <h2 class="section-title">五神降临</h2>
+        <p class="section-desc">五大传说皮肤集结，等待你的召唤</p>
+
+        <div class="gods-layout">
+            <!-- 左上：花木兰·九霄神辉 -->
+            <div class="hero-card left-top">
+                <img class="hero-image" src="https://kimi-web-img.kimi.ai/img/game.gtimg.cn/d593b783ac79cfb282c9c231f98badbbd8ee9847.jpg" alt="花木兰·九霄神辉" loading="lazy">
+                <div class="hero-info">
+                    <h3 class="hero-name">花木兰</h3>
+                    <p class="skin-name">九霄神辉</p>
+                    <p class="hero-title">日月轮转 · 荣耀典藏</p>
+                    <p class="hero-quote">执长缨，此生同，争霸皇权划封</p>
+                    <span class="hero-role role-fighter">战士</span>
+                </div>
+            </div>
+
+            <!-- 中间：镜·炽阳神光 -->
+            <div class="hero-card center">
+                <div class="center-badge">C</div>
+                <img class="hero-image" src="https://kimi-web-img.kimi.ai/img/game.gtimg.cn/38afcf3a5f1ed93c6111f1e095ca6944d854e85b.jpg" alt="镜·炽阳神光" loading="lazy">
+                <div class="hero-info">
+                    <h3 class="hero-name">镜</h3>
+                    <p class="skin-name">炽阳神光</p>
+                    <p class="hero-title">FMVP · 冠军之辉</p>
+                    <p class="hero-quote">以神之名，为光而战</p>
+                    <span class="hero-role role-assassin">刺客</span>
+                </div>
+            </div>
+
+            <!-- 右上：朵莉亚·心动手记 -->
+            <div class="hero-card right-top">
+                <img class="hero-image" src="https://kimi-web-img.kimi.ai/img/game.gtimg.cn/bd745ba68f26e761918b166cd6d3974d1a5d2586.jpg" alt="朵莉亚·心动手记" loading="lazy">
+                <div class="hero-info">
+                    <h3 class="hero-name">朵莉亚</h3>
+                    <p class="skin-name">心动手记</p>
+                    <p class="hero-title">520限定 · 手帐之梦</p>
+                    <p class="hero-quote">记录心动的每一页</p>
+                    <span class="hero-role role-support">辅助</span>
+                </div>
+            </div>
+
+            <!-- 左下：孙悟空·至尊宝 -->
+            <div class="hero-card left-bottom">
+                <img class="hero-image" src="https://kimi-web-img.kimi.ai/img/itea-cdn.qq.com/1868723d3cfc10a342fe27fd5e56a699991c0ca7.jpg" alt="孙悟空·至尊宝" loading="lazy">
+                <div class="hero-info">
+                    <h3 class="hero-name">孙悟空</h3>
+                    <p class="skin-name">至尊宝</p>
+                    <p class="hero-title">大话西游 · 月光之约</p>
+                    <p class="hero-quote">曾经有一份真诚的爱情放在我面前</p>
+                    <span class="hero-role role-assassin">刺客</span>
+                </div>
+            </div>
+
+            <!-- 右下：铠·东海龙王 -->
+            <div class="hero-card right-bottom">
+                <img class="hero-image" src="https://kimi-web-img.kimi.ai/img/game.gtimg.cn/a14e338ade62c3f34c420269b1cda6192ec22c86.jpg" alt="铠·东海龙王" loading="lazy">
+                <div class="hero-info">
+                    <h3 class="hero-name">铠</h3>
+                    <p class="skin-name">东海龙王</p>
+                    <p class="hero-title">敖光 · 四海之首</p>
+                    <p class="hero-quote">海啸龙吟，破海擎天</p>
+                    <span class="hero-role role-tank">战士/坦克</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 邀请函 -->
+    <section class="page invite-page" id="page3">
+        <div class="invite-card">
+            <h2 class="invite-title">峡谷邀请函</h2>
+
+            <div class="invite-id-badge">
+                <span>ID：镜破情心</span>
+            </div>
+
+            <div class="invite-content">
+                <p>
+                    尊敬的<span class="highlight">召唤师</span>，五神已降临峡谷。
+                </p>
+                <p>
+                    <span class="highlight">炽阳神光</span>划破天际，<span class="highlight">九霄神辉</span>日月轮转，
+                    <span class="highlight">心动手记</span>记录浪漫，<span class="highlight">至尊宝</span>的月光再次亮起，
+                    <span class="highlight">东海龙王</span>的龙吟响彻云霄。
+                </p>
+                <p>
+                    五大传说，在此集结，等待与你并肩作战。
+                </p>
+                <p style="margin-top: 15px; font-size: 1.05rem;">
+                    <span class="highlight">「五神降临，荣耀再临」</span>
+                </p>
+            </div>
+
+            <div class="invite-footer">
+                <p class="date-info">2026年9月 · 王者峡谷</p>
+                <p class="location-info">召唤师峡谷 · 5v5王者峡谷模式</p>
+                <button class="cta-button" onclick="acceptInvite()">
+                    接受邀请
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 粒子系统
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.color = Math.random() > 0.5 ? '#d4af37' : '#f4d03f';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        for (let i = 0; i < 80; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 滚动显示动画 - 修复版：降低阈值，移除负margin，确保触发
+        const observerOptions = {
+            threshold: 0.05,
+            rootMargin: '0px 0px 100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.page').forEach(page => {
+            observer.observe(page);
+        });
+
+        // 备用：页面加载完成后强制检查所有可见元素
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.page').forEach(page => {
+                const rect = page.getBoundingClientRect();
+if(rect.top<window.innerHeight&&rect.bottom>0){
+page.classList.add('活跃的')；}，i*激活常量BTN=document.querySelector(.cta-button')；
+                }
+'函数acceptInvite(){
+            
+
+});
+函数acceptInvite(){
+});'// 接受邀请)；'.cta-按钮'')；
+btn.innerHTML=✓  已接受；'✓      已接受''；
+btn.style.background=线性梯度(btn.style.background=线性梯度(135度，#27ae600%，#2ecc71100%)'度，度，#27ae600%，#2ecc71100%)'度，#27ae600%，#2ecc71100%)'135度，#27ae600%，#2ecc71100%)'；'线性梯度(135度，#27ae600%，#2ecc71100%)'；
+btn.style.boxShadow='05px30px rgba(46，204，113，0.4)'；'05px30px rgba(46，204，113，0.4)'；
+
+为(设i=0；i<30；i++){(设i=0；i<30；i++){
+setTimeout(()=>{
+常量粒子=document.createElement('div')；'div')；
+particle.style.cssText=''
+位置：固定；宽度：8PX；高度：8px；
+背景：${['#d4af37'，'#f4d03f'，'#e74c3c'，'#9b59b6'，'#00bcd4'][数学。floor(Math.random()*5)]}；#d4af37'，'#f4d03f'，'#e74c3c'，'#9b59b6'，'#00bcd4'][Math.floor(Math.Random()*5)]}；
+边界半径：50%；指针事件：无；z索引：9999；50%；指针事件：无；z索引：9999；
+左侧：50%；顶部：50%；50%；顶部：50%；
+`;;
+document.body.appendChild(粒子)；
+constangle=Math.random()*Math.PI*2；2；
+常数速度=5+math.random()*10；5+Math.random()*10；
+设X=window.innerWidth/2，y=窗口。内部高度/2；2，y=window.innerHeight/2；
+设VX=Math.cos(角度)*速度，Vy=Math.sin(角度)*速度；
+常量动画=()=>{
+X+=vx；y+=vy；vy+=0.3；0.3；
+particle.style.left=x+'px'；particle。style.top=y+'px'；'px'；particle。style.top=y+'px'；
+颗粒。风格。不透明度=(parseFloat(粒子。风格。不透明度||1)-0.02).toString()；1)-0.02).toString()；
+如果(parseFloat(particle.style.opacity)>0)requestAnimationFrame(animate)；(parseFloat(粒子。风格。不透明度)>0)requestAnimationFrame(animate)；
+else particle.remove()； particle.remove()；
+                    };
+requestAnimationFrame(animate)；
+}，i*50)；50)；
+            }
+        }
+</script>
+</body>
+</html>
